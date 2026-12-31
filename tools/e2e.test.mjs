@@ -62,6 +62,14 @@ test('tests.html (smoke live) affiche TOUT EST OK sous CSP réelle', async () =>
   await ctx.close();
 });
 
+test('tests.html signale une photo absente du serveur', async () => {
+  const { page, ctx } = await open('/tests.html', { setup: p => p.route('**/photo-profil-v2.webp', route => route.fulfill({ status: 404, contentType: 'text/html', body: '404' })) });
+  await page.waitForFunction(() => /tests passés|ÉCHEC|Impossible/.test(document.getElementById('summary').textContent), null, { timeout: 15000 });
+  assert.match(await page.textContent('#summary'), /1 ÉCHEC/);
+  assert.match(await page.textContent('.test:has(.fail)'), /photo-profil-v2\.webp.*HTTP 404/);
+  await ctx.close();
+});
+
 test('404 : statut 404 et contenu visible sans JS', async () => {
   const { page, ctx, response } = await open('/inexistant');
   assert.equal(response.status(), 404);
