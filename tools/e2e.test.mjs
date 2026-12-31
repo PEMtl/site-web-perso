@@ -74,6 +74,50 @@ test('apple-touch-icon fait réellement 180×180', async () => {
   assert.deepEqual([buf.readUInt32BE(16), buf.readUInt32BE(20)], [180, 180]);
 });
 
+// ── Lisibilité par un agent IA ou un lecteur d'écran ──
+test('chargement mobile sur réseau lent : aucun décalage de mise en page (CLS)', async () => {
+  const { page, ctx } = await open('/404.html', { context: { viewport: { width: 412, height: 823 } } });
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send('Network.enable');
+  await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
+  await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 200000, uploadThroughput: 90000 });
+  await page.goto(BASE + '/');
+  await page.waitForTimeout(1000);
+  const cls = await page.evaluate(() => new Promise(resolve => {
+    let total = 0;
+    new PerformanceObserver(l => l.getEntries().forEach(e => { total += e.value; })).observe({ type: 'layout-shift', buffered: true });
+    setTimeout(() => resolve(total), 200);
+  }));
+  assert.ok(cls < 0.01, `CLS ${cls}`);
+  await ctx.close();
+});
+
+test('page lue sans défiler sur mobile : aucun compteur à 0, liens et missions identifiables', async () => {
+  const { page, ctx } = await open('/', { context: { viewport: { width: 412, height: 500 } } });
+  await page.waitForTimeout(400);
+  assert.deepEqual(await page.locator('.stat-number').allTextContents(), FINAL_STATS);
+  assert.equal(await page.locator('#references').getByRole('listitem').count(), 5);
+  assert.equal(await page.getByRole('link', { name: /^Voir le détail : .*OVHcloud/ }).count(), 1);
+  await ctx.close();
+});
+
+for (const theme of ['light', 'dark']) for (const etat of ['busy', 'available'])
+  test(`badge « ${etat} », thème ${theme} : contraste ≥ 4,5:1`, async () => {
+    const { page, ctx } = await open('/', { init: `localStorage.setItem('pe-theme', '${theme}')` });
+    await page.evaluate(e => { document.querySelector('.availability-badge').className = `availability-badge ${e}`; }, etat);
+    await page.waitForTimeout(400); // fin de la transition de thème
+    // Fond réel = teinte du badge sur la carte, elle-même translucide sur le fond de page
+    const [fg, bg] = await page.evaluate(() => {
+      const rgba = (el, p) => { const [r, g, b, a = 1] = getComputedStyle(el)[p].match(/[\d.]+/g).map(Number); return [r, g, b, a]; };
+      const badge = document.querySelector('.availability-badge');
+      const bg = [document.body, badge.closest('.card'), badge].map(el => rgba(el, 'backgroundColor'))
+        .reduce((below, c) => below.map((v, i) => c[i] * c[3] + v * (1 - c[3])), [255, 255, 255]);
+      return [getComputedStyle(badge).color, `rgb(${bg.join(', ')})`];
+    });
+    assert.ok(await contrast(page, fg, bg) >= 4.5, `${fg} sur ${bg}`);
+    await ctx.close();
+  });
+
 // ── 1. Formulaire ──
 test('formulaire : champs vides / e-mail invalide / message court → aucun envoi', async () => {
   const { page, ctx, posts } = await open();
@@ -183,7 +227,7 @@ const cardOpacities = page => page.evaluate(() => [...document.querySelectorAll(
 
 test('script.js altéré (SRI invalide) : page stylée, cartes visibles, CSS appliqué', async () => {
   const { page, ctx } = await open('/', {
-    setup: p => p.route('**/script.js', route => route.fulfill({ status: 200, contentType: 'text/javascript', body: '/* altéré */' })),
+    setup: p => p.route('**/script.js?*', route => route.fulfill({ status: 200, contentType: 'text/javascript', body: '/* altéré */' })),
   });
   await page.waitForTimeout(400);
   assert.equal(await page.evaluate(() => getComputedStyle(document.body).fontFamily.includes('Manrope')), true, 'style.css appliqué sans script.js');
@@ -220,7 +264,7 @@ test('dépôt à plat : tools/, README.md et dotfiles refusés ; fichiers public
   const status = async url => (await fetch(BASE + url)).status;
   for (const url of ['/tools/serve.mjs', '/tools/e2e.test.mjs', '/tools/package.json', '/tools/node_modules/playwright/package.json', '/README.md', '/.gitignore', '/.gitattributes', '/.htaccess', '/.git/config'])
     assert.equal(await status(url), 403, url);
-  for (const url of ['/', '/robots.txt', '/sitemap.xml', '/script.js', '/loadcss.js', '/style.css', '/.well-known/security.txt'])
+  for (const url of ['/', '/robots.txt', '/sitemap.xml', '/script.js', '/style.css', '/.well-known/security.txt'])
     assert.equal(await status(url), 200, url);
 });
 

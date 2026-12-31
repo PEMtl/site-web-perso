@@ -3,7 +3,7 @@
 Site vitrine one-page de Pierre-Etienne Monreal, Consultant Product Owner Senior basé à Montpellier.
 
 **Live** : [https://pe-monreal.com](https://pe-monreal.com)  
-**Version** : 2.7.1  
+**Version** : 2.8.0  
 **Stack** : HTML5 · CSS3 · JS vanilla · Formspree · OVH — outillage de test local en Node (jamais déployé)
 
 ---
@@ -37,7 +37,7 @@ Ce projet n'a pas de déploiement automatisé — tout est manuel entre la machi
 
 1. Modifier les fichiers en local uniquement (jamais directement sur le serveur via l'éditeur intégré de FileZilla)
 2. GitHub Desktop → commit avec un message clair
-3. Si `style.css`, `loadcss.js`, `script.js`, `tests.js` ou `tests.css` ont changé : `cd tools && npm run sri:write`. Puis **`npm test`** (vérifie les hash SRI + les tests de comportement dans un vrai navigateur, avec les en-têtes de sécurité de production). Corriger avant de déployer si un test échoue
+3. Si `style.css`, `script.js`, `tests.js` ou `tests.css` ont changé : `cd tools && npm run sri:write`. Puis **`npm test`** (vérifie les hash SRI + les tests de comportement dans un vrai navigateur, avec les en-têtes de sécurité de production). Corriger avant de déployer si un test échoue
 4. FileZilla → uploader tous les fichiers publics, `.htaccess` compris (jamais un seul fichier isolé)
 5. Lancer la checklist post-déploiement ci-dessous
 6. Si tout est vert : noter la version déployée (tag GitHub Desktop ou mention dans le dernier commit, ex. "✅ déployé le 13/09")
@@ -110,13 +110,13 @@ Complète le workflow ci-dessus : en mode de transfert "Auto" (celui qu'on vient
 ```
 /                          # racine du dépôt Git = racine du site (dépôt à plat, voulu)
 ├── index.html · mentions-legales.html · 404.html
-├── style.css · loadcss.js · script.js
+├── style.css · script.js
 ├── robots.txt · sitemap.xml
 ├── .htaccess              # Sécurité Apache + cache + compression + 404 + refus des fichiers de dev — DOTFILE CACHÉ
 ├── .well-known/security.txt   # Contact sécurité (RFC 9116)
 ├── tests.html · tests.js · tests.css   # Smoke tests, utilisables aussi en ligne
 ├── fonts/manrope-v20-latin-{300,regular,600}.woff2
-├── images/                # photo-profil.webp · favicon-{16x16,32x32}.png · apple-touch-icon.png (180×180)
+├── images/                # photo-profil-v2.webp · favicon-{16x16,32x32}.png · apple-touch-icon.png (180×180)
 ├── signature/             # Signature email HTML autonome — HORS PÉRIMÈTRE du site, styles inline
 │                          # volontaires (clients mail), ne pas y appliquer la CSP ni les correctifs du site
 │
@@ -124,7 +124,7 @@ Complète le workflow ci-dessus : en mode de transfert "Auto" (celui qu'on vient
 ├── tools/                 # OUTILLAGE LOCAL (403 en prod même si uploadé)
 │   ├── package.json       # scripts : serve · sri · sri:write · test
 │   ├── serve.mjs          # serveur de dev : en-têtes de prod ET refus [F] lus dans .htaccess, + 404
-│   ├── sri.mjs            # vérifie / corrige (--write) toutes les empreintes SRI
+│   ├── sri.mjs            # vérifie / corrige (--write) les empreintes SRI et les ?v= des URL
 │   └── e2e.test.mjs       # tests de comportement (Playwright/Chromium), Formspree intercepté
 ├── README.md              # (403 en prod même si uploadé)
 ├── .gitattributes         # Force LF sur tous les fichiers texte du repo (local uniquement)
@@ -142,7 +142,7 @@ Complète le workflow ci-dessus : en mode de transfert "Auto" (celui qu'on vient
 |---|---|
 | HTML5 sémantique | Structure · Schema.org (`Person`, `WebSite`, `ProfilePage`) · Open Graph · Twitter Card |
 | CSS3 vanilla (`style.css`) | Variables · dark mode · glassmorphism · nav sticky (masquée ≤480px) · tooltip accessible · print · responsive |
-| JS vanilla (`script.js`) | Nav sticky sans reflow forcé, désactivée sur petit mobile · compteurs animés · dark mode · AJAX form · swap CSS non-bloquant |
+| JS vanilla (`script.js`) | Nav sticky sans reflow forcé, désactivée sur petit mobile · compteurs animés · dark mode · AJAX form |
 | Manrope woff2 (auto-hébergé) | Police — 3 weights (300/400/600) — zéro Google Fonts |
 | Formspree | Backend formulaire contact — ID `xjkejbdp` |
 | Apache `.htaccess` | HSTS · CSP durcie · Cache-Control explicite + immutable · compression · 404 · redirection www→non-www |
@@ -162,7 +162,7 @@ Un audit tiers, basé uniquement sur l'URL publique (sans accès au code), a sou
 | Formulaire sans honeypot ni anti-spam | ❌ Faux | Le honeypot `_gotcha` existe depuis l'origine (masqué via classe CSS, pas de `style=""`, exprès pour rester CSP-compliant) — invisible à une revue purement visuelle, donc raté par un audit sans accès au DOM/JS |
 | Menu absent/peu visible sur mobile | ❌ Faux | Masquage mobile (`display:none` ≤480px) est un choix **délibéré**, demandé explicitement sur une session précédente, pas un oubli |
 | Pas de mentions légales ni RGPD | ✅ Juste | **Ajouté** : `mentions-legales.html` (identité éditeur à compléter par le propriétaire, hébergement OVH, traitement Formspree, droits RGPD) + lien en footer |
-| CSS "minuscule", chargement différé = sur-ingénierie inutile | ❌ Faux | `style.css` fait 600+ lignes ; le chargement non-bloquant corrige un vrai finding PageSpeed Insights mesuré (render-blocking resources) — **conservé** |
+| CSS "minuscule", chargement différé = sur-ingénierie inutile | ❌ Faux | `style.css` fait 600+ lignes ; le chargement non-bloquant corrige un vrai finding PageSpeed Insights mesuré (render-blocking resources) — conservé à l'époque, **retiré en v2.8.0** : il causait le CLS (voir l'audit Lighthouse) |
 | SRI manuel "inutile hors CDN, casse à chaque modif" | ⚠️ Partiellement juste | Le raisonnement technique est faux (le SRI protège aussi contre une altération du fichier entre le poste et le serveur, pas seulement contre un CDN tiers) mais le coût opérationnel réel (recalcul manuel à chaque upload FTP, sans CI/CD) est un vrai point de friction vécu sur ce projet — **conservé pour l'instant**, à rediscuter si la charge de maintenance devient trop lourde |
 
 Détail complet de cette analyse disponible dans l'historique de conversation du 2026-10-08.
@@ -200,7 +200,7 @@ Second audit, fait cette fois sur le code complet. Chaque constat a été reprod
 | B1 | `npm run sri`, `sri:write`, `serve` et `test` cherchaient `../site/` : dossier inexistant dans le dépôt à plat → outillage inutilisable | Les outils visent la racine du dépôt. **Pas de scission site / tools** (choix assumé) |
 | B2 | Dépôt à plat : un upload « dossier entier » exposait `tools/` et `README.md` | `.htaccess` : 403 sur `tools/`, `node_modules/`, `README.md`, `package*.json`. Vérifié sur un vrai Apache 2.4. `serve.mjs` lit ces règles dans `.htaccess` (aucune copie à maintenir) |
 | R2/R3 | Si `script.js` ne se chargeait pas (SRI, CSP, réseau), les cartes restaient à `opacity:0` ; `@media (scripting: none)` ne couvre que JS désactivé et n'existe pas avant Safari 17 | Cartes **visibles par défaut**. `script.js` pose `.js-reveal` sur `<html>` seulement s'il peut les révéler (IntersectionObserver + animations autorisées). Masquage limité à `@media screen`, donc l'impression est toujours complète. `scripting: none` supprimé |
-| R2 bis | Si `script.js` échouait, le CSS non bloquant (swap `media=print` → `all`) n'était jamais appliqué : page sans style | Swap isolé dans `loadcss.js` (avec SRI), indépendant de `script.js` |
+| R2 bis | Si `script.js` échouait, le CSS non bloquant (swap `media=print` → `all`) n'était jamais appliqué : page sans style | Swap isolé dans `loadcss.js` (avec SRI), indépendant de `script.js` — supprimé en v2.8.0, le CSS est chargé normalement |
 | R1 | Échec d'envoi : `err.message` brut affiché (« Failed to fetch ») | Message fixe lisible ; l'erreur technique reste dans la console |
 | R4 | Libellé « 🚀 Envoyer » dupliqué dans le JS | Libellé lu dans le HTML au chargement puis restauré |
 | R5 | « 19 tests » (audit) vs 23 (README) | Mesuré : la v2.6.0 exécute bien 23 tests (une lecture statique du fichier en compte moins, car des tests sont générés par boucle). **Les totaux ne sont plus écrits dans la doc** : `npm test` fait foi |
@@ -210,6 +210,38 @@ Second audit, fait cette fois sur le code complet. Chaque constat a été reprod
 Code supprimé au passage : branche `else` de révélation des cartes, `reduceMotion` dupliqué, `style.display` (redondant avec `#form-status.success/.error`), parsing JSON des erreurs Formspree, règle `nth-child(even)` identique à sa règle de base, `opacity/transform` redondants dans le bloc d'impression, `.card:hover` qui ne s'appliquait de fait qu'au hero (rendu explicite : `.card.hero:hover`).
 
 **Contre-épreuve** : les nouveaux tests exécutés sur la v2.6.0 aplatie échouent (erreur serveur, échec réseau, script altéré, reduced-motion, révélation, fichiers de dev servis). Le test d'impression est un garde-fou : il ne détecte rien sur la v2.6.0 (qui forçait `opacity:1`) mais échoue si le masquage sort de `@media screen`.
+
+---
+
+## 🤖 Audit Lighthouse 13 et navigation agentique (v2.7.1 → v2.8.0)
+
+Rapport PageSpeed mobile du 31/12/2026 : Performances 91, Accessibilité 97, Navigation agentique 0/2. Chaque constat a été reproduit avant correction.
+
+| Constat | Cause | Correction v2.8.0 |
+|---|---|---|
+| CLS 0,186 (`<body>`) | Le CSS différé (`media=print` puis `loadcss.js`) affichait d'abord la page **sans style**. S'y ajoutait le remplacement tardif de la police | CSS chargé normalement, `loadcss.js` supprimé ; `font-display: optional` sur les polices préchargées |
+| Arbre d'accessibilité mal formé | `<article role="listitem">` | `<ul>` / `<li>` natifs |
+| Contraste du badge (4,0:1) | Orange trop clair. Même défaut, non signalé, en thème sombre (2,7:1) et sur le badge « available » (3,8:1) | Variables `--busy` et `--available` ajustées, ≥ 5,6:1 dans les deux thèmes |
+| Photo 72 Kio | Trop peu compressée | 480×480, 16 Kio. Renommée `photo-profil-v2.webp` (cache d'un an) |
+| 39 animations non composées | Transitions déclenchées par l'application tardive du CSS | Disparues avec le CSS différé |
+
+**Trouvé en plus de l'audit**
+
+- **Visiteurs récurrents sans style après chaque publication** (reproduit dans Chromium) : l'ancien `style.css` restait en cache un an, son empreinte ne correspondait plus au nouveau HTML, et le navigateur le bloquait. Même risque pour `script.js`. `npm run sri:write` ajoute désormais `?v=<empreinte>` aux URL, et `npm test` échoue si c'est périmé.
+- **« 0 apps pilotées »** : les compteurs hors écran étaient remis à 0. Un agent qui lit la page sans défiler lisait un chiffre faux. Ils gardent leur valeur jusqu'à leur entrée à l'écran.
+- **Cinq liens « Voir le détail » identiques** : le nom de la mission est ajouté en `.sr-only`. À tenir à jour avec le `<h3>` si une mission change.
+- Champ piège `_gotcha` : `autocomplete="off"`, pour qu'un remplissage automatique ne fasse pas rejeter un vrai message.
+
+**Contrepartie assumée** : PageSpeed signale de nouveau le CSS comme « bloquant pour le rendu » (information non notée). Sur réseau bridé, le premier affichage passe d'environ 0,4 s à 0,8 s, mais il est stylé et complet ; le LCP baisse d'environ 1,1 s à 0,8 s. Ne pas remettre le CSS en différé.
+
+**Évalué et écarté**
+
+| Piste | Raison |
+|---|---|
+| WebMCP (`toolname` / `tooldescription` sur le formulaire) | API en cours de renommage, attributs déclaratifs retirés de la spécification en octobre 2026, lancement Chrome estimé en février 2027. Le formulaire est déjà utilisable par un agent (labels, types, `required`). À réexaminer une fois l'API stable |
+| `llms.txt` | « Non applicable » pour Lighthouse, donc sans pénalité. Presque jamais lu par les robots IA ; le site tient en une page HTML déjà lisible sans JavaScript |
+| Catalogue ARD (`/.well-known/ai-catalog.json`) | Sert à déclarer des outils ou API pour agents : il n'y en a pas ici |
+| COOP, Trusted Types | Aucun gain réel sans session, sans données privées et sans injection HTML dans `script.js` |
 
 ---
 
@@ -316,14 +348,10 @@ L'archive réelle fournie cette session ne contenait pas les optimisations de sc
 | HSTS | `max-age=31536000; includeSubDomains; preload` |
 | CSP durcie | `default-src 'self'`, zéro `unsafe-inline` |
 | Cache-Control | Explicite + `immutable` sur assets statiques |
-| SRI | `integrity` sha384 + `crossorigin="anonymous"` — `style.css` (2 occurrences : preload + stylesheet) et `script.js` (1 occurrence) |
+| SRI | `integrity` sha384 + `crossorigin="anonymous"` — `style.css`, `script.js`, `tests.js`, `tests.css`. L'URL porte `?v=<empreinte>` pour ne jamais resservir une ancienne copie en cache |
 | `.gitattributes` | LF forcé sur tout fichier texte |
 
-**Régénérer les hash SRI à chaque modification CSS/JS** :
-```bash
-openssl dgst -sha384 -binary style.css  | openssl base64 -A
-openssl dgst -sha384 -binary script.js | openssl base64 -A
-```
+**Régénérer les empreintes et les `?v=` après chaque modification CSS/JS** : `cd tools && npm run sri:write`.
 
 ---
 
@@ -334,7 +362,7 @@ Trois niveaux, du plus rapide au plus fidèle :
 | Niveau | Commande | Ce que ça prouve |
 |---|---|---|
 | SRI | `cd tools && npm run sri` | Chaque `integrity` correspond au fichier réel (`npm run sri:write` corrige) |
-| Comportement | `cd tools && npm test` | Formulaire (champs invalides, succès, erreur serveur, échec réseau), stockage bloqué, clavier, sans JS, `script.js` altéré, révélation des cartes, contraste dark, reduced-motion, copie e-mail, impression, 404, fichiers de dev refusés, absence d'erreur CSP/SRI, et exécution de `tests.html` — dans Chromium, avec les en-têtes de production ; Formspree est intercepté (aucun message réel envoyé) |
+| Comportement | `cd tools && npm test` | Formulaire (champs invalides, succès, erreur serveur, échec réseau), stockage bloqué, clavier, sans JS, `script.js` altéré, révélation des cartes, CLS sur réseau lent, contenu lisible sans défiler, contraste clair et dark, reduced-motion, copie e-mail, impression, 404, fichiers de dev refusés, absence d'erreur CSP/SRI, et exécution de `tests.html` — dans Chromium, avec les en-têtes de production ; Formspree est intercepté (aucun message réel envoyé) |
 | Smoke statique | `tests.html` (local via `npm run serve`, ou en ligne) | Présence et cohérence des éléments, attributs et règles — utile en production après upload, mais **ne prouve pas** les comportements |
 
 Ce que `tests.html` en ligne ne couvre pas, et reste à vérifier avec la checklist `curl` : les règles `.htaccess` (redirection HTTPS, 404, dotfiles, `tools/`, en-têtes). `serve.mjs` en émule une partie (en-têtes et refus `[F]`), mais seul un vrai Apache fait foi.
@@ -347,7 +375,7 @@ Ce que `tests.html` en ligne ne couvre pas, et reste à vérifier avec la checkl
 |---|---|
 | 404 ne s'affiche jamais | Vérifier le domaine testé (tiret !), les fins de ligne LF, et que `.htaccess` est bien déployé |
 | Fins de ligne CRLF réapparues | Ce projet se déploie via FileZilla, pas Git — `.gitattributes` n'a aucun effet. Passer le type de transfert FileZilla en "Binaire" (pas "Auto") et vérifier que l'éditeur local sauvegarde bien en LF |
-| Site ne charge plus (CSS/JS blancs) | Hash SRI désynchronisé — régénérer |
+| Site ne charge plus (CSS/JS blancs) | Hash SRI ou `?v=` désynchronisé — `npm run sri:write`, puis renvoyer ensemble les pages HTML et les fichiers CSS/JS |
 | Nav sticky visible sur petit téléphone | Vérifier `@media (max-width: 480px) { .site-nav { display: none; } }` dans `style.css` |
 | `tests.html` : compte affiché ≠ compte réel | Vérifier que tous les libellés passent par `escapeHtml()` avant insertion DOM |
 | Tooltip illisible en dark mode | Couleurs fixes `#1a202c`/`#f7fafc`, jamais `var(--accent)` |
@@ -369,4 +397,4 @@ Ce que `tests.html` en ligne ne couvre pas, et reste à vérifier avec la checkl
 
 ---
 
-*v2.7.1 · Octobre 2026*
+*v2.8.0 · Décembre 2026*
