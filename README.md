@@ -3,7 +3,7 @@
 Site vitrine one-page de Pierre-Etienne Monreal, Consultant Product Owner Senior basé à Montpellier.
 
 **Live** : [https://pe-monreal.com](https://pe-monreal.com)  
-**Version** : 2.8.0  
+**Version** : 2.8.1  
 **Stack** : HTML5 · CSS3 · JS vanilla · Formspree · OVH — outillage de test local en Node (jamais déployé)
 
 ---
@@ -232,6 +232,8 @@ Rapport PageSpeed mobile du 31/12/2026 : Performances 91, Accessibilité 97, Nav
 - **Cinq liens « Voir le détail » identiques** : le nom de la mission est ajouté en `.sr-only`. À tenir à jour avec le `<h3>` si une mission change.
 - Champ piège `_gotcha` : `autocomplete="off"`, pour qu'un remplissage automatique ne fasse pas rejeter un vrai message.
 
+**v2.8.1** : au déploiement de la v2.8.0, `images/photo-profil-v2.webp` n'a pas été envoyée et `tests.html` passait quand même. `tests.html` vérifie désormais que chaque fichier appelé par la page (image, police, icône, CSS, JS) répond sur le serveur.
+
 **Contrepartie assumée** : PageSpeed signale de nouveau le CSS comme « bloquant pour le rendu » (information non notée). Sur réseau bridé, le premier affichage passe d'environ 0,4 s à 0,8 s, mais il est stylé et complet ; le LCP baisse d'environ 1,1 s à 0,8 s. Ne pas remettre le CSS en différé.
 
 **Évalué et écarté**
@@ -378,6 +380,7 @@ Ce que `tests.html` en ligne ne couvre pas, et reste à vérifier avec la checkl
 | Site ne charge plus (CSS/JS blancs) | Hash SRI ou `?v=` désynchronisé — `npm run sri:write`, puis renvoyer ensemble les pages HTML et les fichiers CSS/JS |
 | Nav sticky visible sur petit téléphone | Vérifier `@media (max-width: 480px) { .site-nav { display: none; } }` dans `style.css` |
 | `tests.html` : compte affiché ≠ compte réel | Vérifier que tous les libellés passent par `escapeHtml()` avant insertion DOM |
+| `tests.html` : « … présent sur le serveur » en échec | Fichier oublié lors de l'envoi : le renvoyer au même emplacement, puis recharger avec Ctrl+F5 (la réponse 404 peut rester une heure en cache) |
 | Tooltip illisible en dark mode | Couleurs fixes `#1a202c`/`#f7fafc`, jamais `var(--accent)` |
 | `tests.html` en ligne : FAILs concentrés sur perf/nav mobile (listener scroll, blur, contain, matchMedia) | `style.css` et/ou `script.js` en ligne sont une version antérieure — réuploader les DEUX fichiers ensemble depuis le dernier zip (jamais un seul isolé, cause de désynchronisation SRI) |
 | `npm test` : « ÉCART » sur une empreinte SRI | `npm run sri:write` puis relancer — ne jamais éditer les hash à la main |
@@ -397,4 +400,4 @@ Ce que `tests.html` en ligne ne couvre pas, et reste à vérifier avec la checkl
 
 ---
 
-*v2.8.0 · Décembre 2026*
+*v2.8.1 · Décembre 2026*

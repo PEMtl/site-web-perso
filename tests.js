@@ -265,7 +265,18 @@ async function run() {
     checks.forEach(([label, fn]) => { try { _record(s, label, fn()); } catch(e) { _record(s, label, false, e.message); } });
   });
 
-  // ── 11. Mentions légales & RGPD ──
+  // ── 11. Fichiers appelés par la page d'accueil ──
+  // Détecte un envoi FTP incomplet : photo, police, icône ou script absent du serveur.
+  suite('Fichiers appelés par la page', async s => {
+    const refs = [...doc.querySelectorAll('img[src], script[src], link[href]:not([rel="canonical"]), meta[property="og:image"], meta[name="twitter:image"]')]
+      .map(el => new URL(el.getAttribute('src') || el.getAttribute('href') || el.content, location.origin).pathname);
+    await Promise.all([...new Set(refs)].map(async path => {
+      try { const r = await get(path); _record(s, `${path} présent sur le serveur`, r.ok, r.ok ? '' : `HTTP ${r.status}`); }
+      catch (e) { _record(s, `${path} présent sur le serveur`, false, e.message); }
+    }));
+  });
+
+  // ── 12. Mentions légales & RGPD ──
   suite('Mentions légales & RGPD', async s => {
     let docLegal = null, legalStatus = null;
     try {
@@ -285,7 +296,7 @@ async function run() {
     }
   });
 
-  // ── 12. Auto-vérification de tests.html lui-même ──
+  // ── 13. Auto-vérification de tests.html lui-même ──
   suite('Auto-vérification tests.html', s => {
     const checks = [
       ['escapeHtml() utilisée avant tout rendu innerHTML (fix bug affichage)', () => typeof escapeHtml === 'function' && escapeHtml('<style>x</style>') === '&lt;style&gt;x&lt;/style&gt;'],
