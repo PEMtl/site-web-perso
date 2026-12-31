@@ -5,6 +5,7 @@
   "description": "Outils de développement local (jamais déployés) : serveur fidèle à la prod, vérification SRI, tests navigateur.",
   "scripts": {
     "serve": "node serve.mjs",
+    "prod": "node prod.mjs",
     "sri": "node sri.mjs",
     "sri:write": "node sri.mjs --write",
     "test": "node sri.mjs && node --test e2e.test.mjs"

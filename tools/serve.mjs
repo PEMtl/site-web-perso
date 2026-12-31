@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const SITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const SITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.webp': 'image/webp',
@@ -17,7 +17,7 @@ const MIME = {
 const htaccess = fs.readFileSync(path.join(SITE, '.htaccess'), 'utf8');
 
 // "Header always set Nom "Valeur"" — hors règles conditionnelles (HSTS : env=HTTPS)
-const securityHeaders = Object.fromEntries(
+export const securityHeaders = Object.fromEntries(
   [...htaccess.matchAll(/^\s*Header always set ([\w-]+) "([^"]+)"\s*$/gm)].map(m => [m[1], m[2]])
 );
 
@@ -33,7 +33,7 @@ for (const line of htaccess.split('\n')) {
   if (rule[2] === '-' && /\bF\b/.test(rule[3])) denyRules.push({ re: new RegExp(rule[1].replace(/^"|"$/g, '')), except });
   except = null;
 }
-const isDenied = urlPath => denyRules.some(r => r.re.test(urlPath.slice(1)) && !r.except?.test(urlPath));
+export const isDenied = urlPath => denyRules.some(r => r.re.test(urlPath.slice(1)) && !r.except?.test(urlPath));
 
 export function startServer(port = 0) {
   const server = http.createServer((req, res) => {

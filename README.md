@@ -14,7 +14,7 @@ Site vitrine one-page de Pierre-Etienne Monreal, Consultant Product Owner Senior
 2. **Tous les fichiers texte doivent être en fins de ligne LF (Unix), jamais CRLF (Windows).** Ce projet ne passe pas par Git pour le déploiement (upload manuel FileZilla) — `.gitattributes` n'a donc **aucun effet** ici, il ne protège que le dépôt Git local. La vraie protection est le mode de transfert FileZilla (voir workflow ci-dessous) + l'éditeur configuré en LF.
 3. **Vérifie l'orthographe exacte du domaine avant de tester quoi que ce soit** : `pe-monreal.com` (avec un tiret). `pe.monreal.com` (point, sans tiret) est un domaine tiers totalement différent.
 4. **Ne jamais éditer les hash SRI à la main** : `cd tools && npm run sri:write` les recalcule et les corrige dans toutes les pages (`npm test` échoue si un hash est désynchronisé). Un hash faux bloque silencieusement le chargement du fichier.
-5. **Ne jamais déployer fichier par fichier** — toujours l'ensemble des fichiers publics (voir ci-dessous), pour éviter tout état intermédiaire incohérent.
+5. **Ne jamais choisir les fichiers à envoyer de mémoire** — `cd tools && npm run prod` compare la production au dossier local et donne la liste exacte. Envoyer toute la liste ensemble : un `index.html` à jour avec un ancien `script.js` suffit à bloquer le JavaScript (hash SRI), constaté en ligne le 31/12/2026.
 6. **Le dépôt est à plat : site et outillage cohabitent à la racine.** Sur le serveur ne vont **ni** `tools/`, `README.md`, `node_modules/`, `.git/`, `.gitignore`, `.gitattributes`. Filtre FileZilla conseillé (`Affichage → Filtres de noms de fichiers → Modifier`, filtre « Dépôt » appliqué en local) : exclure les noms `README.md`, `.gitignore`, `.gitattributes`, `.git`, `node_modules` et le dossier `tools`. Filet de sécurité : `.htaccess` renvoie 403 sur `tools/`, `README.md` et `package*.json` si l'un d'eux est uploadé par erreur (ça ne dispense pas de les exclure).
 
 ---
@@ -38,11 +38,26 @@ Ce projet n'a pas de déploiement automatisé — tout est manuel entre la machi
 1. Modifier les fichiers en local uniquement (jamais directement sur le serveur via l'éditeur intégré de FileZilla)
 2. GitHub Desktop → commit avec un message clair
 3. Si `style.css`, `loadcss.js`, `script.js`, `tests.js` ou `tests.css` ont changé : `cd tools && npm run sri:write`. Puis **`npm test`** (vérifie les hash SRI + les tests de comportement dans un vrai navigateur, avec les en-têtes de sécurité de production). Corriger avant de déployer si un test échoue
-4. FileZilla → uploader tous les fichiers publics, `.htaccess` compris (jamais un seul fichier isolé)
-5. Lancer la checklist post-déploiement ci-dessous
+4. `npm run prod` → liste les fichiers à envoyer ; FileZilla → les envoyer **tous ensemble** (en cas de doute : tous les fichiers publics, `.htaccess` compris)
+5. Relancer `npm run prod` : « TOUT EST OK » attendu
 6. Si tout est vert : noter la version déployée (tag GitHub Desktop ou mention dans le dernier commit, ex. "✅ déployé le 13/09")
 
-### Checklist post-déploiement (30 secondes)
+### Contrôle post-déploiement : `npm run prod`
+
+```powershell
+cd tools
+npm run prod
+```
+
+Lecture seule, sans dépendance à installer (Node 20.12 ou plus récent). Compare chaque fichier public en ligne au dossier local, octet par octet, et signale :
+- les fichiers à envoyer (absents ou différents) ;
+- les ressources **bloquées par le navigateur** (hash SRI en ligne incohérent) ;
+- un `.htaccess` inactif, d'après ses effets : en-têtes de sécurité, 403, 404, redirection HTTPS (son contenu n'est pas lisible en ligne) ;
+- les fichiers locaux en CRLF.
+
+Limites : la référence est le dossier local, donc faire un *Pull* avant. Le script ne voit pas les fichiers en trop sur le serveur, ni une modification du `.htaccess` qui ne touche pas ces effets : après l'avoir modifié, toujours le renvoyer.
+
+### Checklist manuelle (si Node n'est pas disponible)
 
 ```bash
 curl -I https://pe-monreal.com/                            # doit renvoyer 200
@@ -122,8 +137,9 @@ Complète le workflow ci-dessus : en mode de transfert "Auto" (celui qu'on vient
 │
 │  ── NON DÉPLOYÉS ──
 ├── tools/                 # OUTILLAGE LOCAL (403 en prod même si uploadé)
-│   ├── package.json       # scripts : serve · sri · sri:write · test
+│   ├── package.json       # scripts : serve · prod · sri · sri:write · test
 │   ├── serve.mjs          # serveur de dev : en-têtes de prod ET refus [F] lus dans .htaccess, + 404
+│   ├── prod.mjs           # compare la production au dossier local, liste les fichiers à envoyer
 │   ├── sri.mjs            # vérifie / corrige (--write) toutes les empreintes SRI
 │   └── e2e.test.mjs       # tests de comportement (Playwright/Chromium), Formspree intercepté
 ├── README.md              # (403 en prod même si uploadé)
@@ -329,15 +345,16 @@ openssl dgst -sha384 -binary script.js | openssl base64 -A
 
 ## 🧪 Tests de non-régression
 
-Trois niveaux, du plus rapide au plus fidèle :
+Quatre niveaux :
 
 | Niveau | Commande | Ce que ça prouve |
 |---|---|---|
 | SRI | `cd tools && npm run sri` | Chaque `integrity` correspond au fichier réel (`npm run sri:write` corrige) |
 | Comportement | `cd tools && npm test` | Formulaire (champs invalides, succès, erreur serveur, échec réseau), stockage bloqué, clavier, sans JS, `script.js` altéré, révélation des cartes, contraste dark, reduced-motion, copie e-mail, impression, 404, fichiers de dev refusés, absence d'erreur CSP/SRI, et exécution de `tests.html` — dans Chromium, avec les en-têtes de production ; Formspree est intercepté (aucun message réel envoyé) |
+| Déploiement | `cd tools && npm run prod` | La production est identique au dossier local et aucune ressource n'est bloquée par un hash SRI |
 | Smoke statique | `tests.html` (local via `npm run serve`, ou en ligne) | Présence et cohérence des éléments, attributs et règles — utile en production après upload, mais **ne prouve pas** les comportements |
 
-Ce que `tests.html` en ligne ne couvre pas, et reste à vérifier avec la checklist `curl` : les règles `.htaccess` (redirection HTTPS, 404, dotfiles, `tools/`, en-têtes). `serve.mjs` en émule une partie (en-têtes et refus `[F]`), mais seul un vrai Apache fait foi.
+Ce que `tests.html` en ligne ne couvre pas, et reste à vérifier : les règles `.htaccess` (redirection HTTPS, 404, dotfiles, `tools/`, en-têtes), contrôlées par `npm run prod`. `serve.mjs` en émule une partie (en-têtes et refus `[F]`), mais seul un vrai Apache fait foi.
 
 ---
 
@@ -369,4 +386,4 @@ Ce que `tests.html` en ligne ne couvre pas, et reste à vérifier avec la checkl
 
 ---
 
-*v2.7.1 · Octobre 2026*
+*v2.7.1 · Décembre 2026 (outillage : `npm run prod`)*

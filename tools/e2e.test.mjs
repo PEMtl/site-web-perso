@@ -3,8 +3,10 @@
 // message réel n'est jamais envoyé. Lancer : npm test (depuis tools/).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import http from 'node:http';
 import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
+import { comparer } from './prod.mjs';
 
 let server, browser, BASE;
 before(async () => {
@@ -275,4 +277,28 @@ test('impression avec thème sombre actif : rendu clair et lisible', async () =>
   assert.ok(await contrast(page, h2, 'rgb(255, 255, 255)') >= 4.5, `titre ${h2}`);
   assert.ok(await page.evaluate(c => { const [r, g, b, a = 1] = c.match(/[\d.]+/g).map(Number); return (r + g + b) / 3 * a + 255 * (1 - a) > 200; }, bg), `fond ${bg}`);
   await ctx.close();
+});
+
+// ── 9. Comparaison production / dossier local (npm run prod) ──
+test('npm run prod : production identique → rien à envoyer', async () => {
+  const { total, ...ecarts } = await comparer(BASE);
+  assert.ok(total > 20, `${total} fichiers comparés`);
+  assert.deepEqual(ecarts, { aEnvoyer: [], bloques: [], htaccess: [], crlf: [] });
+});
+
+test('npm run prod : fichier ancien, fichier absent et .htaccess inactif sont signalés', async () => {
+  const relais = http.createServer(async (req, res) => {
+    const r = await fetch(BASE + req.url);
+    const corps = Buffer.from(await r.arrayBuffer());
+    if (req.url === '/script.js') res.end(corps + '// ancien');
+    else if (req.url === '/robots.txt') { res.statusCode = 404; res.end(); }
+    else { res.statusCode = r.status === 403 ? 200 : r.status; res.end(corps); } // ni refus, ni en-têtes
+  });
+  await new Promise(r => relais.listen(0, '127.0.0.1', r));
+  try {
+    const r = await comparer(`http://127.0.0.1:${relais.address().port}`);
+    assert.deepEqual(r.aEnvoyer.map(a => `${a.fichier} : ${a.raison}`), ['robots.txt : absent du serveur', 'script.js : contenu différent']);
+    assert.deepEqual(r.bloques, ['script.js (appelé par index.html)']);
+    assert.ok(r.htaccess.some(m => m.includes('Content-Security-Policy')) && r.htaccess.some(m => m.startsWith('/tools/serve.mjs répond 200')), r.htaccess.join(' | '));
+  } finally { await new Promise(r => relais.close(r)); }
 });
