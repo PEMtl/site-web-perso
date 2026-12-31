@@ -23,19 +23,17 @@ function escapeHtml(str) {
 }
 
 async function run() {
-  let doc, cssText, jsText, loadcssText, testsHtmlText;
+  let doc, cssText, jsText, testsHtmlText;
   try {
-    const [htmlRes, cssRes, jsRes, loadcssRes, testsHtmlRes] = await Promise.all([
+    const [htmlRes, cssRes, jsRes, testsHtmlRes] = await Promise.all([
       get('/index.html'),
       get('/style.css'),
       get('/script.js'),
-      get('/loadcss.js'),
       get('/tests.html'),
     ]);
     const htmlText = await htmlRes.text();
     cssText = await cssRes.text();
     jsText = await jsRes.text();
-    loadcssText = await loadcssRes.text();
     testsHtmlText = await testsHtmlRes.text();
     doc = new DOMParser().parseFromString(htmlText, 'text/html');
   } catch (err) {
@@ -104,7 +102,8 @@ async function run() {
       ['chaque item a un h3',             () => doc.querySelectorAll('.timeline-item h3').length === 5],
       ['chaque item a .timeline-context', () => doc.querySelectorAll('.timeline-item .timeline-context').length === 5],
       ['chaque item a .timeline-link',    () => doc.querySelectorAll('.timeline-item .timeline-link').length === 5],
-      ['timeline role=list',              () => doc.querySelector('.timeline')?.getAttribute('role') === 'list'],
+      ['timeline : <ul> de <li>, sans rôle forcé', () => [...doc.querySelectorAll('.timeline-item')].every(e => e.matches('ul > li:not([role])'))],
+      ['liens « Voir le détail » distincts', () => new Set([...doc.querySelectorAll('.timeline-link')].map(a => a.textContent)).size === 5],
       ['1er item = poste actuel (2025)',  () => doc.querySelector('.timeline-item .timeline-year')?.textContent.includes('2025')],
     ];
     checks.forEach(([label, fn]) => { try { _record(s, label, fn()); } catch(e) { _record(s, label, false, e.message); } });
@@ -118,11 +117,9 @@ async function run() {
       ['honeypot via classe CSS',            () => doc.querySelector('input[name="_gotcha"]')?.classList.contains('visually-hidden-field')],
       ['aucune URL www. dans le HTML',       () => !doc.documentElement.outerHTML.includes('www.pe-monreal.com')],
       ['SRI sur style.css (integrity)',      () => !!doc.querySelector('link[href*="style.css"][integrity]')],
-      ['SRI sur script.js (integrity)',      () => !!doc.querySelector('script[src="/script.js"][integrity]')],
-      ['SRI sur loadcss.js (integrity)',     () => !!doc.querySelector('script[src="/loadcss.js"][integrity]')],
+      ['SRI sur script.js (integrity)',      () => !!doc.querySelector('script[src^="/script.js"][integrity]')],
       ['crossorigin présent avec integrity', () => doc.querySelector('link[href*="style.css"]')?.getAttribute('crossorigin') === 'anonymous'
-                                                  && doc.querySelector('script[src="/script.js"]')?.getAttribute('crossorigin') === 'anonymous'
-                                                  && doc.querySelector('script[src="/loadcss.js"]')?.getAttribute('crossorigin') === 'anonymous'],
+                                                  && doc.querySelector('script[src^="/script.js"]')?.getAttribute('crossorigin') === 'anonymous'],
     ];
     checks.forEach(([label, fn]) => { try { _record(s, label, fn()); } catch(e) { _record(s, label, false, e.message); } });
   });
@@ -226,10 +223,8 @@ async function run() {
       ['fetchpriority=high sur photo',    () => doc.querySelector('.hero-photo img')?.getAttribute('fetchpriority') === 'high'],
       ['loading=eager sur photo',         () => doc.querySelector('.hero-photo img')?.getAttribute('loading') === 'eager'],
       ['apple-touch-icon référencé',        () => (doc.querySelector('link[rel="apple-touch-icon"]')?.getAttribute('href') || '').includes('apple-touch-icon')],
-      ['logos loading=lazy',              () => { const l = [...doc.querySelectorAll('.entity-logo[loading]')]; return l.length === 0 || l.every(e => e.getAttribute('loading') === 'lazy'); }],
-      ['CSS non bloquant (media=print + swap JS)', () => doc.getElementById('main-css')?.getAttribute('media') === 'print'],
-      ['noscript fallback CSS présent',   () => !!doc.querySelector('noscript link[rel="stylesheet"]')],
-      ['loadcss.js bascule #main-css en media=all (isolé de script.js)', () => loadcssText.includes("mainCss.media = 'all'") && !jsText.includes('main-css')],
+      ['CSS bloquant : pas de rendu sans style (CLS)', () => !!doc.querySelector('head link[rel="stylesheet"][href^="/style.css"]:not([media])')],
+      ['URL versionnées (?v=) sur style.css et script.js', () => [...doc.querySelectorAll('link[rel="stylesheet"], script[src]')].every(el => /\?v=[0-9a-f]{8}$/.test(el.getAttribute('href') || el.getAttribute('src')))],
       ['cartes visibles par défaut : opacity:0 seulement sous .js-reveal, jamais via scripting:none', () => /\.js-reveal \.card:not\(\.hero\):not\(\.is-visible\)\s*{\s*opacity:\s*0/.test(cssText) && !/\.card\s*{[^}]*opacity:\s*0/.test(cssText) && !cssText.includes('scripting')],
       ['script.js pose .js-reveal seulement si animation possible et autorisée', () => /canAnimate[^\n]*prefers-reduced-motion/.test(jsText) && jsText.includes("classList.add('js-reveal')")],
       ['pas de reflow forcé dans updateNav (lectures groupées)', () => {
@@ -296,9 +291,9 @@ async function run() {
       ['escapeHtml() utilisée avant tout rendu innerHTML (fix bug affichage)', () => typeof escapeHtml === 'function' && escapeHtml('<style>x</style>') === '&lt;style&gt;x&lt;/style&gt;'],
       ['escapeHtml échappe les esperluettes', () => escapeHtml('R&D') === 'R&amp;D'],
       ['tests.html : zéro <script> inline (CSP script-src self)', () => !/<script>[\s\S]*?<\/script>/.test(testsHtmlText.replace(/<script src="[^"]*"[^>]*><\/script>/g, ''))],
-      ['tests.html : script chargé en externe (/tests.js)', () => /<script src="\/tests\.js"/.test(testsHtmlText)],
+      ['tests.html : script chargé en externe (/tests.js)', () => /<script src="\/tests\.js[?"]/.test(testsHtmlText)],
       ['tests.html : zéro <style> inline (CSP style-src self)', () => !/<style>[\s\S]*?<\/style>/.test(testsHtmlText)],
-      ['tests.html : styles chargés en externe (/tests.css)', () => /<link rel="stylesheet" href="\/tests\.css"/.test(testsHtmlText)],
+      ['tests.html : styles chargés en externe (/tests.css)', () => /<link rel="stylesheet" href="\/tests\.css[?"]/.test(testsHtmlText)],
     ];
     checks.forEach(([label, fn]) => { try { _record(s, label, fn()); } catch(e) { _record(s, label, false, e.message); } });
   });

@@ -6,7 +6,7 @@ if (canAnimate) document.documentElement.classList.add('js-reveal');
 
 document.addEventListener('DOMContentLoaded', () => {
 
-  const VERSION = '2.7.1';
+  const VERSION = '2.8.0';
 
   // ── Scroll animation cards ──
   if (canAnimate) {
@@ -26,11 +26,10 @@ document.addEventListener('DOMContentLoaded', () => {
   if (yearEl) yearEl.textContent = new Date().getFullYear();
 
   // ── Compteurs animés ──
-  // Le HTML contient les valeurs finales (lisibles sans JS ni animation) ; on ne repart de 0
-  // que si l'animation est possible ET autorisée.
+  // Le HTML contient les valeurs finales et les garde jusqu'à l'entrée à l'écran : un agent ou un
+  // lecteur d'écran qui lit la page sans défiler ne doit jamais trouver « 0 apps pilotées ».
   const statNumbers = document.querySelectorAll('.stat-number[data-target]');
   if (canAnimate && statNumbers.length > 0) {
-    statNumbers.forEach(el => { el.textContent = '0'; });
     const counterObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (!entry.isIntersecting) return;
@@ -49,7 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
         requestAnimationFrame(tick);
         counterObserver.unobserve(el);
       });
-    }, { threshold: 0.5 });
+    });
     statNumbers.forEach(el => counterObserver.observe(el));
   }
 

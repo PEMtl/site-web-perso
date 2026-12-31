@@ -13,41 +13,28 @@
     <meta property="og:url"         content="https://pe-monreal.com/">
     <meta property="og:title"       content="Pierre-Etienne Monreal | Product Owner Senior">
     <meta property="og:description" content="Consultant PO Senior basé à Montpellier. PSPO1 certifié, 10 ans d'XP sur des projets tech complexes.">
-    <meta property="og:image"       content="https://pe-monreal.com/images/photo-profil.webp">
+    <meta property="og:image"       content="https://pe-monreal.com/images/photo-profil-v2.webp">
     <meta property="og:locale"      content="fr_FR">
 
     <meta name="twitter:card"        content="summary_large_image">
     <meta name="twitter:title"       content="Pierre-Etienne Monreal | Product Owner Senior">
     <meta name="twitter:description" content="Consultant PO Senior basé à Montpellier. PSPO1 certifié.">
-    <meta name="twitter:image"       content="https://pe-monreal.com/images/photo-profil.webp">
+    <meta name="twitter:image"       content="https://pe-monreal.com/images/photo-profil-v2.webp">
 
     <link rel="icon"             href="/images/favicon-32x32.png" sizes="32x32" type="image/png">
     <link rel="icon"             href="/images/favicon-16x16.png" sizes="16x16" type="image/png">
     <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
 
-    <link rel="preload" as="image"  href="/images/photo-profil.webp" type="image/webp" fetchpriority="high">
+    <link rel="preload" as="image"  href="/images/photo-profil-v2.webp" type="image/webp" fetchpriority="high">
     <link rel="preload" as="font"   href="/fonts/manrope-v20-latin-300.woff2"     type="font/woff2" crossorigin>
     <link rel="preload" as="font"   href="/fonts/manrope-v20-latin-regular.woff2" type="font/woff2" crossorigin>
     <link rel="preload" as="font"   href="/fonts/manrope-v20-latin-600.woff2"     type="font/woff2" crossorigin>
-    <!-- SRI : regénérer les hash à CHAQUE modification de style.css / loadcss.js / script.js : npm run sri:write (voir README > Maintenance) -->
-    <!-- CSS non bloquant pour le rendu : chargé en priorité (preload) mais appliqué en media="print"
-         puis basculé en "all" par loadcss.js dès son exécution (juste après le parsing HTML, avant
-         DOMContentLoaded). Script isolé : la page reste stylée même si script.js échoue. <noscript> couvre les navigateurs sans JS. Technique "loadCSS" compatible
-         CSP stricte (aucun attribut on* inline nécessaire). -->
-    <link rel="preload" as="style" href="/style.css"
-          integrity="sha384-ZEZE509YH+mmwyo9A8+C6elOlbnQ5xfg4LZmUN5Ft9cITVcBNxgsIv6fbKRuJgHG"
+    <!-- Empreintes SRI et ?v= : recalculés par « npm run sri:write » après CHAQUE modification de style.css / script.js.
+         ?v= change l'URL quand le fichier change : sans lui, le cache d'un an resservirait l'ancien fichier, bloqué par le SRI.
+         CSS bloquant voulu : différé, il affichait d'abord une page sans style (CLS). Voir README. -->
+    <link rel="stylesheet" href="/style.css?v=5a3b6571"
+          integrity="sha384-WjtlcYCDqi1RPLEs1ZuUxL/l2tjugrVsR0hm2vNH2B1GSrmICLoCIdiVIub4Gu7i"
           crossorigin="anonymous">
-    <link rel="stylesheet" href="/style.css" media="print" id="main-css"
-          integrity="sha384-ZEZE509YH+mmwyo9A8+C6elOlbnQ5xfg4LZmUN5Ft9cITVcBNxgsIv6fbKRuJgHG"
-          crossorigin="anonymous">
-    <noscript>
-      <link rel="stylesheet" href="/style.css"
-            integrity="sha384-ZEZE509YH+mmwyo9A8+C6elOlbnQ5xfg4LZmUN5Ft9cITVcBNxgsIv6fbKRuJgHG"
-            crossorigin="anonymous">
-    </noscript>
-    <script src="/loadcss.js" defer
-            integrity="sha384-KWvy1PAzrsSS7glFpI2oDZx1WgJSW5jbjhgMIoNBzTbpCfbSI/W2KsBSGsOWKoxW"
-            crossorigin="anonymous"></script>
 
     <script type="application/ld+json">
     {
@@ -58,7 +45,7 @@
           "@id": "https://pe-monreal.com/#person",
           "name": "Pierre-Etienne Monreal",
           "url": "https://pe-monreal.com",
-          "image": "https://pe-monreal.com/images/photo-profil.webp",
+          "image": "https://pe-monreal.com/images/photo-profil-v2.webp",
           "jobTitle": "Consultant Product Owner Senior",
           "worksFor": { "@type": "Organization", "name": "eXalt", "url": "https://www.exalt-company.com" },
           "address": { "@type": "PostalAddress", "addressLocality": "Montpellier", "addressCountry": "FR" },
@@ -122,17 +109,17 @@
             </p>
 
             <!-- Compteurs animés -->
-            <div class="hero-stats" aria-label="Chiffres clés">
+            <div class="hero-stats" role="group" aria-label="Chiffres clés">
                 <div class="stat-item">
-                    <span class="stat-number" data-target="10" data-suffix="+" aria-label="10 ans d'expérience">10+</span>
+                    <span class="stat-number" data-target="10" data-suffix="+">10+</span>
                     <span class="stat-label">ans d'expériences</span>
                 </div>
                 <div class="stat-item">
-                    <span class="stat-number" data-target="4" data-suffix="" aria-label="4 grands comptes">4</span>
+                    <span class="stat-number" data-target="4" data-suffix="">4</span>
                     <span class="stat-label">grands comptes</span>
                 </div>
                 <div class="stat-item">
-                    <span class="stat-number" data-target="30" data-suffix="+" aria-label="Plus de 30 apps pilotées">30+</span>
+                    <span class="stat-number" data-target="30" data-suffix="+">30+</span>
                     <span class="stat-label">apps pilotées</span>
                 </div>
             </div>
@@ -140,7 +127,7 @@
             <a href="#contact" class="cta-button">👋 Me contacter</a>
         </div>
         <div class="hero-photo">
-            <img src="/images/photo-profil.webp"
+            <img src="/images/photo-profil-v2.webp"
                  alt="Photo de profil de Pierre-Etienne MONREAL"
                  width="250" height="250"
                  loading="eager"
@@ -244,49 +231,49 @@
         <h2>Missions &amp; Références</h2>
         <p>Parcours de 10 ans sur des projets tech complexes, en ESN et en direct chez le client.</p>
 
-        <div class="timeline" role="list">
+        <ul class="timeline" role="list">
 
-            <article class="timeline-item" role="listitem">
+            <li class="timeline-item">
                 <p class="timeline-year">2025 — Aujourd'hui</p>
                 <h3>Product Owner — La Poste Groupe</h3>
                 <p class="timeline-context">Via <strong>eXalt</strong> · Montpellier</p>
                 <p>Pilotage SAFe des développements back-end pour l'application de location de VAE Véligo.</p>
-                <a href="https://drive.google.com/file/d/1RSj1XwDLZioAfmCrIbtV0qG3oiF9oV5k/view" class="timeline-link" target="_blank" rel="noopener noreferrer">Voir le détail &rarr;</a>
-            </article>
+                <a href="https://drive.google.com/file/d/1RSj1XwDLZioAfmCrIbtV0qG3oiF9oV5k/view" class="timeline-link" target="_blank" rel="noopener noreferrer">Voir le détail<span class="sr-only"> : Product Owner — La Poste Groupe</span> &rarr;</a>
+            </li>
 
-            <article class="timeline-item" role="listitem">
+            <li class="timeline-item">
                 <p class="timeline-year">2023 — 2024</p>
                 <h3>Product Owner — Crédit Agricole</h3>
                 <p class="timeline-context">Via <strong>eXalt</strong> · Montpellier</p>
                 <p>Conduite des phases de design thinking et démarrage de production pour la refonte d'un parcours web/mobile de souscription de produits bancaires professionnels, au sein d'une squad de 20 personnes.</p>
-                <a href="https://drive.google.com/file/d/1RSj1XwDLZioAfmCrIbtV0qG3oiF9oV5k/view" class="timeline-link" target="_blank" rel="noopener noreferrer">Voir le détail &rarr;</a>
-            </article>
+                <a href="https://drive.google.com/file/d/1RSj1XwDLZioAfmCrIbtV0qG3oiF9oV5k/view" class="timeline-link" target="_blank" rel="noopener noreferrer">Voir le détail<span class="sr-only"> : Product Owner — Crédit Agricole</span> &rarr;</a>
+            </li>
 
-            <article class="timeline-item" role="listitem">
+            <li class="timeline-item">
                 <p class="timeline-year">2021 — 2023</p>
                 <h3>Product Owner — OVHcloud</h3>
                 <p class="timeline-context">Via <strong>Astek</strong> · Roubaix / Remote</p>
                 <p>Pilotage d'une application de monitoring d'infrastructure datacenter à l'international — migration legacy, priorisation backlog, roadmap, communauté utilisateurs, R&amp;D.</p>
-                <a href="https://drive.google.com/file/d/1RSj1XwDLZioAfmCrIbtV0qG3oiF9oV5k/view" class="timeline-link" target="_blank" rel="noopener noreferrer">Voir le détail &rarr;</a>
-            </article>
+                <a href="https://drive.google.com/file/d/1RSj1XwDLZioAfmCrIbtV0qG3oiF9oV5k/view" class="timeline-link" target="_blank" rel="noopener noreferrer">Voir le détail<span class="sr-only"> : Product Owner — OVHcloud</span> &rarr;</a>
+            </li>
 
-            <article class="timeline-item" role="listitem">
+            <li class="timeline-item">
                 <p class="timeline-year">2019 — 2021</p>
                 <h3>Run Owner — La Poste Groupe</h3>
                 <p class="timeline-context">Via <strong>Klanik</strong> · Montpellier</p>
                 <p>TMA sur 30+ applications legacy — sécurisation transverse, coaching agile, migrations et démantèlements applicatifs en interface DSI/partenaires IT.</p>
-                <a href="https://drive.google.com/file/d/1RSj1XwDLZioAfmCrIbtV0qG3oiF9oV5k/view" class="timeline-link" target="_blank" rel="noopener noreferrer">Voir le détail &rarr;</a>
-            </article>
+                <a href="https://drive.google.com/file/d/1RSj1XwDLZioAfmCrIbtV0qG3oiF9oV5k/view" class="timeline-link" target="_blank" rel="noopener noreferrer">Voir le détail<span class="sr-only"> : Run Owner — La Poste Groupe</span> &rarr;</a>
+            </li>
 
-            <article class="timeline-item" role="listitem">
+            <li class="timeline-item">
                 <p class="timeline-year">2017 — 2019</p>
                 <h3>Product Owner e-commerce — Easy Cash</h3>
                 <p class="timeline-context">Client direct · Bordeaux</p>
                 <p>Croissance CA 8,4 M€ → 13,6 M€ sur 2 ans. Migration AWS, tunnel de conversion, API SOAP/REST, géolocalisation, RGPD, ERP. 200 000+ pages gérées.</p>
-                <a href="https://drive.google.com/file/d/1RSj1XwDLZioAfmCrIbtV0qG3oiF9oV5k/view" class="timeline-link" target="_blank" rel="noopener noreferrer">Voir le détail &rarr;</a>
-            </article>
+                <a href="https://drive.google.com/file/d/1RSj1XwDLZioAfmCrIbtV0qG3oiF9oV5k/view" class="timeline-link" target="_blank" rel="noopener noreferrer">Voir le détail<span class="sr-only"> : Product Owner e-commerce — Easy Cash</span> &rarr;</a>
+            </li>
 
-        </div>
+        </ul>
     </section>
 
     <!-- ══ CONTACT ══ -->
@@ -326,7 +313,7 @@
         </div>
 
         <form id="contact-form" action="https://formspree.io/f/xjkejbdp" method="POST">
-            <input type="text" name="_gotcha" tabindex="-1" aria-hidden="true" class="visually-hidden-field">
+            <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" class="visually-hidden-field">
 
             <label for="contact-name">Nom</label>
             <input type="text"  id="contact-name"    name="name"    placeholder="Votre nom"    required autocomplete="name">
@@ -369,8 +356,8 @@
     </svg>
 </a>
 
-<script src="/script.js" defer
-        integrity="sha384-bDEniaPRv9cGpALvrP14VIY+0lo6zZnFJtOqu9sbIslwnlweFQTX3itLnfJbedQF"
+<script src="/script.js?v=a964d841" defer
+        integrity="sha384-qWTYQX3dZsUDSkgW8Htl56CgHjKh3lFn3hHIfOG9WlJFxmH/wMax3fKVt7UmeyqO"
         crossorigin="anonymous"></script>
 </body>
 </html>
