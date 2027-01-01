@@ -6,7 +6,7 @@ if (canAnimate) document.documentElement.classList.add('js-reveal');
 
 document.addEventListener('DOMContentLoaded', () => {
 
-  const VERSION = '2.8.1';
+  const VERSION = '2.8.2';
 
   // ── Scroll animation cards ──
   if (canAnimate) {

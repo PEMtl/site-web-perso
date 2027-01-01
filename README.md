@@ -3,7 +3,7 @@
 Site vitrine one-page de Pierre-Etienne Monreal, Consultant Product Owner Senior basé à Montpellier.
 
 **Live** : [https://pe-monreal.com](https://pe-monreal.com)  
-**Version** : 2.8.1  
+**Version** : 2.8.2  
 **Stack** : HTML5 · CSS3 · JS vanilla · Formspree · OVH — outillage de test local en Node (jamais déployé)
 
 ---
@@ -141,7 +141,7 @@ Complète le workflow ci-dessus : en mode de transfert "Auto" (celui qu'on vient
 | Techno | Rôle |
 |---|---|
 | HTML5 sémantique | Structure · Schema.org (`Person`, `WebSite`, `ProfilePage`) · Open Graph · Twitter Card |
-| CSS3 vanilla (`style.css`) | Variables · dark mode · glassmorphism · nav sticky (masquée ≤480px) · tooltip accessible · print · responsive |
+| CSS3 vanilla (`style.css`) | Variables · dark mode · nav sticky (masquée ≤480px) · tooltip accessible · print · responsive |
 | JS vanilla (`script.js`) | Nav sticky sans reflow forcé, désactivée sur petit mobile · compteurs animés · dark mode · AJAX form |
 | Manrope woff2 (auto-hébergé) | Police — 3 weights (300/400/600) — zéro Google Fonts |
 | Formspree | Backend formulaire contact — ID `xjkejbdp` |
@@ -333,13 +333,22 @@ Sur un écran de téléphone étroit (≤480px), la nav sticky empiétait en per
 
 ---
 
-## 🐌 Rappel : scroll lourd sur Firefox/macOS (perf réappliquée)
+## 🐌 Défilement lourd : cause supprimée (v2.8.2)
 
-L'archive réelle fournie cette session ne contenait pas les optimisations de scroll d'une session précédente (blur réduit, `contain: paint`, listener scroll fusionné) — elles n'avaient jamais été committées. Réappliquées intégralement :
-- `background-shapes` : blur 100px → 60px
-- `.card` : backdrop-filter 15px → 10px + `contain: layout style paint`
-- `.site-nav` : backdrop-filter 16px → 10px + `translateZ(0)`
-- Un seul listener `scroll` pour la nav et le bouton retour en haut
+**Symptôme** : défilement lent et « adhérent » sur ordinateur, déjà signalé sous Firefox/macOS en v1.8.0, où le flou avait seulement été réduit.
+
+**Cause mesurée** : `backdrop-filter: blur()` sur les cartes, la nav et le bouton de retour en haut. Le navigateur recalcule ce flou à chaque image du défilement.
+
+| Défilement sans carte graphique, 1440 px | v2.8.1 | v2.8.2 |
+|---|---|---|
+| Chromium | environ 21 images/s | 60 images/s |
+| Firefox 162 | environ 11 images/s | environ 37 images/s |
+
+Ces mesures représentent un cas défavorable : avec une carte graphique, les valeurs sont plus hautes, mais le calcul supprimé est le même.
+
+**Correction** : plus aucun `backdrop-filter`. Les cartes gardent leur aspect (elles n'avaient derrière elles qu'un dégradé déjà flou), la nav, le bouton de retour en haut et le lien d'évitement ont désormais un fond plein.
+
+**Règle** : ne pas remettre de `backdrop-filter`, `tests.html` échoue s'il revient. Écartés après mesure, sans effet notable : le flou du fond décoratif et les ombres. Conservés de la v1.8.0 : `contain: layout style paint` sur les cartes et l'unique listener `scroll`.
 
 ---
 
@@ -382,7 +391,7 @@ Ce que `tests.html` en ligne ne couvre pas, et reste à vérifier avec la checkl
 | `tests.html` : compte affiché ≠ compte réel | Vérifier que tous les libellés passent par `escapeHtml()` avant insertion DOM |
 | `tests.html` : « … présent sur le serveur » en échec | Fichier oublié lors de l'envoi : le renvoyer au même emplacement, puis recharger avec Ctrl+F5 (la réponse 404 peut rester une heure en cache) |
 | Tooltip illisible en dark mode | Couleurs fixes `#1a202c`/`#f7fafc`, jamais `var(--accent)` |
-| `tests.html` en ligne : FAILs concentrés sur perf/nav mobile (listener scroll, blur, contain, matchMedia) | `style.css` et/ou `script.js` en ligne sont une version antérieure — réuploader les DEUX fichiers ensemble depuis le dernier zip (jamais un seul isolé, cause de désynchronisation SRI) |
+| `tests.html` en ligne : FAILs concentrés sur perf/nav mobile (listener scroll, backdrop-filter, contain, matchMedia) | `style.css` et/ou `script.js` en ligne sont une version antérieure — réuploader les DEUX fichiers ensemble depuis le dernier zip (jamais un seul isolé, cause de désynchronisation SRI) |
 | `npm test` : « ÉCART » sur une empreinte SRI | `npm run sri:write` puis relancer — ne jamais éditer les hash à la main |
 | `tests.html` en ligne : FAILs sur des fichiers pourtant à jour sur le serveur | Cache navigateur (assets `immutable` 1 an). Depuis la v2.7.1, `tests.js` lit les fichiers avec `cache: 'reload'`. Si ça persiste : fenêtre de navigation privée |
 | `tools/` ou `README.md` accessibles en ligne (200) | `.htaccess` absent ou ancien sur le serveur — le réuploader (fichier caché) |
@@ -400,4 +409,4 @@ Ce que `tests.html` en ligne ne couvre pas, et reste à vérifier avec la checkl
 
 ---
 
-*v2.8.1 · Décembre 2026*
+*v2.8.2 · Janvier 2027*
