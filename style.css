@@ -67,13 +67,11 @@ body {
     padding: 0.5rem 1rem;
     font-weight: 600;
     text-decoration: none;
-    background: var(--card-bg);
+    background: var(--bg);
     color: var(--text);
     border: 1px solid var(--border);
     border-radius: 8px;
     box-shadow: 0 4px 12px var(--shadow);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
     transition: top 0.3s ease-in-out;
 }
 .skip-link:focus { top: 1rem; }
@@ -93,9 +91,9 @@ body {
 }
 
 /* ── Nav sticky ──
-   backdrop-filter allégé (16px→10px) + translateZ(0) pour sa propre couche
-   GPU : sticky + backdrop-filter est le combo le plus coûteux à recomposer
-   pendant le scroll (Firefox/macOS notamment). */
+   Aucun backdrop-filter sur le site : il est recalculé à chaque image du défilement
+   (v2.8.1 mesurée à environ 20 images/s sous Chromium et 10 sous Firefox, sans carte
+   graphique). Un fond plein le remplace. translateZ(0) : couche dédiée. */
 .site-nav {
     position: sticky;
     top: 0;
@@ -104,9 +102,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(240,242,245,0.82);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: var(--bg);
     border-bottom: 1px solid var(--border);
     box-shadow: 0 1px 8px var(--shadow);
     transition: background var(--transition), border-color var(--transition), opacity var(--transition), transform var(--transition), visibility var(--transition);
@@ -155,16 +151,12 @@ body {
 .container { max-width: 1140px; margin: 0 auto; padding: 2rem; display: flex; flex-direction: column; gap: 2rem; }
 
 /* ── Card ──
-   backdrop-filter allégé (15px→10px) et contain étendu à "paint" : isole le
-   repaint de chaque card du reste de la page pendant le scroll au lieu de
-   laisser le navigateur recomposer l'ensemble à chaque frame. */
+   contain: paint isole le repaint de chaque carte pendant le défilement. */
 .card {
     background: var(--card-bg);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 3rem;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
     box-shadow: 0 8px 32px 0 var(--shadow);
     transition: opacity 0.6s ease-out, transform var(--transition), box-shadow var(--transition), background-color var(--transition), border-color var(--transition);
     contain: layout style paint;
@@ -544,10 +536,8 @@ footer { text-align: center; padding: 2rem; margin-top: 2rem; font-size: 0.9rem;
     bottom: 20px;
     right: 20px;
     z-index: 999;
-    background: var(--card-bg);
+    background: var(--bg);
     border: 1px solid var(--border);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
     box-shadow: 0 4px 12px var(--shadow);
     width: 50px;
     height: 50px;
@@ -614,7 +604,6 @@ body.dark-mode {
     --busy:         #f6ad55;
 }
 body.dark-mode .background-shapes { opacity: 0.08; }
-body.dark-mode .site-nav { background: rgba(26,32,44,0.88); }
 /* Fix critique : background: var(--accent) devient blanc en dark mode ; sans cet override,
    le texte color:#fff hérité reste blanc sur fond blanc → lien illisible au survol/actif/focus.
    Couleurs explicites (pas de var()) pour rendre ce bloc autonome et impossible à casser
