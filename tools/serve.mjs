@@ -33,6 +33,8 @@ for (const line of htaccess.split('\n')) {
   if (rule[2] === '-' && /\bF\b/.test(rule[3])) denyRules.push({ re: new RegExp(rule[1].replace(/^"|"$/g, '')), except });
   except = null;
 }
+// « Options -Indexes » : un dossier sans index.html est refusé (403) au lieu d'être listé (200).
+const folderStatus = /^\s*Options\s+-Indexes\s*$/m.test(htaccess) ? 403 : 200;
 const isDenied = urlPath => denyRules.some(r => r.re.test(urlPath.slice(1)) && !r.except?.test(urlPath));
 
 export function startServer(port = 0) {
@@ -42,7 +44,8 @@ export function startServer(port = 0) {
     const denied = isDenied(urlPath);
     let status = 200;
     if (denied || !file.startsWith(SITE) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
-      status = denied ? 403 : 404;
+      const folder = urlPath.endsWith('/') && file.startsWith(SITE) && fs.existsSync(path.dirname(file));
+      status = denied ? 403 : folder ? folderStatus : 404;
       file = path.join(SITE, '404.html');
     }
     res.writeHead(status, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', ...securityHeaders });

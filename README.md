@@ -68,6 +68,10 @@ $attendu = [ordered]@{
   'https://pe-monreal.com/.git/config'              = '403'
   'https://pe-monreal.com/tools/serve.mjs'          = '403'
   'https://pe-monreal.com/README.md'                = '403'
+  'https://pe-monreal.com/images/'                  = '403'
+  'https://pe-monreal.com/fonts/'                   = '403'
+  'https://pe-monreal.com/images/photo-profil-v2.webp' = '200'
+  'https://pe-monreal.com/fonts/manrope-v20-latin-regular.woff2' = '200'
   'https://pe-monreal.com/.well-known/security.txt' = '200'
 }
 foreach ($url in $attendu.Keys) {
@@ -83,6 +87,7 @@ foreach ($url in $attendu.Keys) {
 | Symptôme | Solution |
 |---|---|
 | Site sans style ou sans JavaScript | Empreinte désynchronisée : `npm run sri:write`, puis renvoyer ensemble HTML, CSS et JS |
+| Erreur 500 sur tout le site | Directive de `.htaccess` refusée par l'hébergeur : renvoyer la version précédente de ce seul fichier |
 | 404, redirection HTTPS ou refus 403 inactifs | `.htaccess` absent, ancien ou en CRLF : le renvoyer en binaire |
 | `tests.html` : « … présent sur le serveur » en échec | Renvoyer le fichier oublié, puis Ctrl+F5 (la 404 peut rester une heure en cache) |
 | `tests.html` : échecs sur des fichiers à jour | Cache du navigateur : réessayer en navigation privée |

@@ -275,6 +275,12 @@ test('dépôt à plat : tools/, README.md et dotfiles refusés ; fichiers public
   for (const url of ['/', '/robots.txt', '/sitemap.xml', '/script.js', '/style.css', '/.well-known/security.txt'])
     assert.equal(await status(url), 200, url);
 });
+test('dossiers sans index.html : liste des fichiers refusée, fichiers toujours servis', async () => {
+  const status = async url => (await fetch(BASE + url)).status;
+  for (const url of ['/images/', '/fonts/']) assert.equal(await status(url), 403, url);
+  for (const url of ['/signature/', '/images/photo-profil-v2.webp', '/fonts/manrope-v20-latin-regular.woff2'])
+    assert.equal(await status(url), 200, url);
+});
 
 // ── 5. Boutons en mode sombre ──
 test('mode sombre : boutons lisibles (contraste ≥ 4,5:1, pas de soulignement parasite)', async () => {
